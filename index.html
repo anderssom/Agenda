@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Só carrega código deste site e só conversa com o Neon do projeto.
+         Se trocar de projeto, atualize os endereços aqui e em app.js. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://ep-broad-sound-bmwvbfuu.neonauth.c-18.us-east-1.aws.neon.tech https://ep-broad-sound-bmwvbfuu.apirest.c-18.us-east-1.aws.neon.tech; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+    <meta name="referrer" content="no-referrer">
+    <title>Agenda</title>
+    <meta name="theme-color" content="#020617">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Agenda">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    <link rel="apple-touch-icon" href="assets/icone-192.png">
+    <link rel="stylesheet" href="assets/vendor/all.min.css">
+    <link rel="stylesheet" href="assets/styles.css">
+    <script src="neon.js" defer></script>
+    <script src="app.js" defer></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans selection:bg-indigo-500 selection:text-white">
+
+    <!-- Tela de login -->
+    <section id="tela-login" class="hidden flex-1 items-center justify-center p-4">
+        <div class="w-full max-w-sm bg-slate-900 rounded-xl border border-slate-800 shadow-xl p-6">
+            <div class="flex items-center gap-3 mb-5">
+                <div class="w-10 h-10 rounded-lg bg-indigo-600 flex items-center justify-center"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i></div>
+                <h1 class="text-2xl font-medium tracking-tight">Agenda</h1>
+            </div>
+            <form id="form-login" class="space-y-3">
+                <label for="login-email" class="block text-sm font-medium text-slate-300">E-mail</label>
+                <input type="email" id="login-email" required autocomplete="email" class="campo" placeholder="voce@email.com">
+                <button type="submit" class="w-full h-10 bg-indigo-600 rounded-md text-sm font-medium hover:bg-indigo-500 transition-colors">Enviar código</button>
+            </form>
+            <form id="form-codigo" class="hidden space-y-3 mt-4 pt-4 border-t border-slate-800">
+                <label for="login-codigo" class="block text-sm font-medium text-slate-300">Código que chegou no e-mail</label>
+                <input type="text" id="login-codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" required class="campo tracking-widest">
+                <button type="submit" class="w-full h-10 bg-slate-800 hover:bg-slate-700 rounded-md text-sm transition-colors">Entrar com o código</button>
+            </form>
+            <p id="login-msg" class="text-xs text-slate-400 mt-3" role="status"></p>
+        </div>
+    </section>
+
+    <!-- Aplicativo -->
+    <div id="app" class="hidden flex-1 flex-col">
+        <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-30">
+            <div class="max-w-xl mx-auto px-4 h-16 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-lg bg-indigo-600 flex items-center justify-center"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i></div>
+                    <div>
+                        <h1 class="text-xl font-medium leading-none">Agenda</h1>
+                        <button type="button" id="sync-status" class="text-[10px] text-amber-400 font-medium text-left" disabled>Conectando...</button>
+                    </div>
+                </div>
+                <button type="button" id="btn-sair" class="border border-slate-700 px-3 py-1.5 rounded-md text-sm text-slate-300 hover:bg-slate-800 transition-colors"><i class="fa-solid fa-right-from-bracket mr-1" aria-hidden="true"></i> Sair</button>
+            </div>
+        </header>
+
+        <main class="max-w-xl mx-auto px-4 py-6 flex-1 w-full space-y-6">
+            <section id="cartao-avisos" class="hidden bg-indigo-950/50 border border-indigo-800 rounded-xl p-4 space-y-3">
+                <p id="avisos-texto" class="text-sm"></p>
+                <button type="button" id="btn-avisos" class="w-full h-11 bg-indigo-600 rounded-md text-sm font-medium hover:bg-indigo-500 transition-colors"><i class="fa-solid fa-bell mr-1" aria-hidden="true"></i> Ligar avisos neste aparelho</button>
+            </section>
+
+            <form id="form-evento" class="bg-slate-900 rounded-xl border border-slate-800 p-5 space-y-3">
+                <h2 id="form-titulo" class="font-semibold">Novo compromisso</h2>
+                <div>
+                    <label for="ev-titulo" class="text-xs font-medium text-slate-400">O que é</label>
+                    <input type="text" id="ev-titulo" required maxlength="200" class="campo mt-1" placeholder="Ex: Consulta com o dentista">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="min-w-0">
+                        <label for="ev-dia" class="text-xs font-medium text-slate-400">Dia</label>
+                        <input type="date" id="ev-dia" required class="campo mt-1">
+                    </div>
+                    <div class="min-w-0">
+                        <label for="ev-hora" class="text-xs font-medium text-slate-400">Hora (opcional)</label>
+                        <input type="time" id="ev-hora" class="campo mt-1">
+                    </div>
+                </div>
+                <div>
+                    <label for="ev-detalhe" class="text-xs font-medium text-slate-400">Endereço ou observação (opcional)</label>
+                    <textarea id="ev-detalhe" rows="2" maxlength="1000" class="campo mt-1"></textarea>
+                </div>
+                <div>
+                    <label for="ev-cada" class="text-xs font-medium text-slate-400">No dia, avisar a cada</label>
+                    <select id="ev-cada" class="campo mt-1">
+                        <option value="30">30 minutos</option>
+                        <option value="60" selected>1 hora</option>
+                        <option value="120">2 horas</option>
+                        <option value="180">3 horas</option>
+                    </select>
+                </div>
+                <p id="ev-explica" class="text-xs text-slate-400"></p>
+                <div class="flex gap-2">
+                    <button type="submit" id="btn-salvar" class="flex-1 h-11 bg-indigo-600 rounded-md text-sm font-medium hover:bg-indigo-500 transition-colors">Agendar</button>
+                    <button type="button" id="btn-cancelar" class="hidden px-4 h-11 border border-slate-700 rounded-md text-sm hover:bg-slate-800 transition-colors">Cancelar</button>
+                </div>
+            </form>
+
+            <div id="lista" class="space-y-6"></div>
+        </main>
+    </div>
+</body>
+</html>

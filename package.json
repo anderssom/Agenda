@@ -1,0 +1,21 @@
+{
+  "name": "agenda",
+  "version": "1.0.0",
+  "description": "Agenda de compromissos com avisos no dia (Neon)",
+  "private": true,
+  "scripts": {
+    "vendor": "mkdir -p assets/vendor assets/webfonts && cp node_modules/@fortawesome/fontawesome-free/css/all.min.css assets/vendor/ && cp node_modules/@fortawesome/fontawesome-free/webfonts/*.woff2 assets/webfonts/",
+    "css": "tailwindcss -i src/input.css -o assets/styles.css --minify",
+    "build": "npm run vendor && npm run css",
+    "dev": "npx --yes serve -l 5173 ."
+  },
+  "dependencies": {
+    "pg": "^8.16.0",
+    "web-push": "^3.6.7"
+  },
+  "devDependencies": {
+    "@fortawesome/fontawesome-free": "^6.7.2",
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}

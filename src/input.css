@@ -1,0 +1,16 @@
+@import "tailwindcss" source(none);
+@source "../index.html";
+@source "../app.js";
+
+@layer base {
+    html { color-scheme: dark; }
+    * { scrollbar-width: thin; }
+}
+
+@layer components {
+    .campo {
+        @apply w-full min-w-0 rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500;
+        color-scheme: dark;
+    }
+    .marca { @apply h-4 w-4 shrink-0 cursor-pointer accent-indigo-500; }
+}
